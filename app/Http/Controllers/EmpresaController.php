@@ -6,6 +6,7 @@ use App\Models\Categoria;
 use App\Models\Empresa;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Session;
 
 class EmpresaController extends Controller
 {
@@ -14,33 +15,54 @@ class EmpresaController extends Controller
      */
     public function index()
     {
-        $empresas = Empresa::where('publicado', 1)->with('categoria')->get();
+        // Incluimos sucursales también en el listado general por si las necesitas
+        $empresas = Empresa::where('publicado', 1)
+            ->with(['categoria', 'sucursales'])
+            ->get();
+            
         return response()->json(['data' => $empresas]);
     }
 
     /**
      * Muestra la vista de detalle de una empresa específica
      */
-public function show(Empresa $empresa)
-{
-    return Inertia::render('Empresas/Show', [
-        'empresa' => $empresa->load('categoria'),
-        'relacionadas' => Empresa::where('categoria_id', $empresa->categoria_id)->where('id', '!=', $empresa->id)->get(),
-        'categorias' => \App\Models\Categoria::all(), // Para el Navbar
-        'todas_las_empresas' => Empresa::where('publicado', 1)->get(['id', 'nombre', 'imagen']) // Para el buscador dinámico
-    ]);
-}
-public function porCategoria(Categoria $categoria)
-{
-    $empresas = Empresa::where('categoria_id', $categoria->id)
-        ->where('publicado', 1)
-        ->with('categoria')
-        ->paginate(9); // 9 empresas por página (cuadrícula de 3x3)
+    public function show(Empresa $empresa)
+    {
+        // --- LÓGICA DE VISITAS CON VALIDACIÓN DE SESIÓN ---
+        $viewedKey = 'viewed_empresa_' . $empresa->id;
 
-    return Inertia::render('Categorias/Index', [
-        'categoria' => $categoria,
-        'empresas' => $empresas,
-        'categorias' => Categoria::all(), // Para que el Navbar siga funcionando
-    ]);
-}
+        if (!Session::has($viewedKey)) {
+            $empresa->increment('visitas');
+            Session::put($viewedKey, true);
+        }
+
+        // INTEGRACIÓN DE SUCURSALES:
+        // Cargamos la categoría y la relación 'sucursales' definida en el Modelo
+        $empresa->load(['categoria', 'sucursales']);
+
+        return Inertia::render('Empresas/Show', [
+            'empresa' => $empresa,
+            'relacionadas' => Empresa::where('categoria_id', $empresa->categoria_id)
+                                ->where('id', '!=', $empresa->id)
+                                ->where('publicado', 1)
+                                ->take(3)
+                                ->get(),
+            'categorias' => Categoria::all(), 
+            'todas_las_empresas' => Empresa::where('publicado', 1)->get(['id', 'nombre', 'imagen']) 
+        ]);
+    }
+
+    public function porCategoria(Categoria $categoria)
+    {
+        $empresas = Empresa::where('categoria_id', $categoria->id)
+            ->where('publicado', 1)
+            ->with(['categoria', 'sucursales']) // También cargamos sucursales aquí
+            ->paginate(9); 
+
+        return Inertia::render('Categorias/Index', [
+            'categoria' => $categoria,
+            'empresas' => $empresas,
+            'categorias' => Categoria::all(),
+        ]);
+    }
 }

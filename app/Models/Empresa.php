@@ -47,4 +47,12 @@ class Empresa extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /**
+ * Una empresa tiene muchas sucursales (1:N).
+ */
+public function sucursales(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(Sucursal::class);
+}
 }
