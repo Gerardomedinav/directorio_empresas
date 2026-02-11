@@ -31,9 +31,15 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'auth' => [
-                'user' => $request->user(),
-            ],
+           'auth' => [
+    'user' => $request->user() ? [
+        'id' => $request->user()->id,
+        'name' => $request->user()->name,
+        'email' => $request->user()->email,
+        // Esto le pasa los nombres de los roles a React
+        'roles' => $request->user()->getRoleNames(), 
+    ] : null,
+],
         ];
     }
 }

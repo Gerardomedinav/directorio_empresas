@@ -1,4 +1,4 @@
-import React, { useState } from 'react'; // Importamos useState
+import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/Components/Navbar';
@@ -9,10 +9,17 @@ import CategoriaGrid from '@/Components/CategoriaGrid';
 export default function Index({ auth, categoria, empresas, categorias }) {
     const [busqueda, setBusqueda] = useState('');
 
-    // Lógica de filtrado dinámico por nombre
-    const empresasFiltradas = empresas.data.filter(emp => 
+    // Función auxiliar para formatear etiquetas de paginación de Laravel
+    const formatLabel = (label) => {
+        if (label.includes('Previous')) return '«';
+        if (label.includes('Next')) return '»';
+        return label;
+    };
+
+    // Lógica de filtrado dinámico por nombre (Solo en la página actual)
+    const empresasFiltradas = empresas?.data?.filter(emp => 
         emp.nombre.toLowerCase().includes(busqueda.toLowerCase())
-    );
+    ) || [];
 
     return (
         <>
@@ -61,17 +68,17 @@ export default function Index({ auth, categoria, empresas, categorias }) {
                             {empresasFiltradas.length > 0 ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
                                     <AnimatePresence>
-                                        {empresasFiltradas.map((emp, index) => (
+                                        {empresasFiltradas.map((emp) => (
                                             <motion.div 
                                                 key={emp.id}
-                                                layout // Animación de reordenamiento suave
+                                                layout
                                                 initial={{ opacity: 0, scale: 0.9 }}
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 exit={{ opacity: 0, scale: 0.9 }}
                                                 transition={{ duration: 0.3 }}
                                             >
                                                 <Link 
-                                                    href={`/empresas/${emp.id}`} 
+                                                    href={route('empresas.show', emp.id)} 
                                                     className="group block bg-white/60 backdrop-blur-2xl rounded-[3rem] p-6 border border-white shadow-xl hover:shadow-2xl hover:bg-white transition-all duration-300 h-full"
                                                 >
                                                     <div className="relative overflow-hidden rounded-[2.2rem] mb-6 aspect-video">
@@ -107,14 +114,13 @@ export default function Index({ auth, categoria, empresas, categorias }) {
                                     animate={{ opacity: 1 }} 
                                     className="text-center py-20 bg-white/40 backdrop-blur-xl rounded-[3.5rem] border border-white shadow-inner"
                                 >
-                                    <p className="text-2xl font-bold text-gray-400">No hay coincidencias para "{busqueda}"</p>
+                                    <p className="text-2xl font-bold text-gray-400 uppercase tracking-tighter">No hay coincidencias para "{busqueda}"</p>
                                 </motion.div>
                             )}
                         </div>
 
                         {/* PAGINACIÓN CON ESTILO GLASS */}
-                        {/* Nota: Solo se muestra si no hay búsqueda activa para no confundir con los resultados filtrados en JS */}
-                        {busqueda === '' && empresas.links.length > 3 && (
+                        {busqueda === '' && empresas.links && empresas.links.length > 3 && (
                             <div className="mt-20 flex justify-center flex-wrap gap-3">
                                 {empresas.links.map((link, i) => (
                                     <Link
@@ -125,14 +131,19 @@ export default function Index({ auth, categoria, empresas, categorias }) {
                                             ? 'bg-blue-600 text-white shadow-xl shadow-blue-200 scale-110' 
                                             : 'bg-white/70 text-gray-600 hover:bg-blue-50 border border-white'
                                         } ${!link.url && 'opacity-30 cursor-not-allowed pointer-events-none'}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{ __html: formatLabel(link.label) }}
                                     />
                                 ))}
                             </div>
                         )}
                     </div>
                 </div>
-                <CategoriaGrid categorias={categorias} />
+                
+                {/* SECCIÓN INFERIOR DE CATEGORÍAS */}
+                <div className="mt-20">
+                    <CategoriaGrid categorias={categorias} />
+                </div>
+
             </GradientBackground>
             <Footer />
         </>

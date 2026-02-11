@@ -6,35 +6,39 @@ import Footer from '@/Components/Footer';
 import Navbar from '@/Components/Navbar';
 
 export default function Show({ auth, empresa, relacionadas = [], todas_las_empresas = [], categorias = [] }) {
+    // 1. ESTADOS
     const [sucursalActiva, setSucursalActiva] = useState({
         nombre: 'Casa Central',
-        direccion: empresa.direccion,
-        telefono: empresa.telefono
+        direccion: empresa?.direccion || '',
+        telefono: empresa?.telefono || ''
     });
 
     const [busqueda, setBusqueda] = useState('');
     const [mostrarBusqueda, setMostrarBusqueda] = useState(false);
 
+    // 2. FUNCIONES AUXILIARES (Declaradas una sola vez)
+    const formatUrl = (url) => {
+        if (!url) return "#";
+        return url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
+    };
+
+    const obtenerLinkWhatsapp = (num) => {
+        if (!num) return "#";
+        const limpio = num.replace(/\D/g, ''); 
+        const conPrefijo = limpio.startsWith('54') ? limpio : `54${limpio}`;
+        return `https://wa.me/${conPrefijo}?text=Hola!%20Vi%20tu%20sucursal%20${sucursalActiva.nombre}%20en%20el%20Directorio%20Formosa`;
+    };
+
+    // 3. LÓGICA DE BÚSQUEDA Y MAPAS
     const resultados = (busqueda.length > 1 && Array.isArray(todas_las_empresas))
         ? todas_las_empresas.filter(e => e.nombre?.toLowerCase().includes(busqueda.toLowerCase())).slice(0, 5)
         : [];
 
     if (!empresa) return <div className="p-20 text-center font-sans">Cargando...</div>;
 
-    // --- LÓGICA DE MAPA REFORZADA ---
-    // Usamos el formato embed directo que acepta Google para iframes sin API Key
     const queryMap = encodeURIComponent(`${sucursalActiva.direccion}, Formosa, Argentina`);
     const googleMapsEmbedUrl = `https://maps.google.com/maps?q=${queryMap}&t=&z=16&ie=UTF8&iwloc=B&output=embed`;
     const googleMapsNavUrl = `https://www.google.com/maps/dir/?api=1&destination=${queryMap}`;
-
-    // --- LÓGICA DE WHATSAPP +54 ---
-    // Limpiamos el número y nos aseguramos que empiece con 54
-    const obtenerLinkWhatsapp = (num) => {
-        const limpio = num.replace(/\D/g, ''); // Quita espacios, guiones, etc.
-        // Si el número no empieza con 54, se lo agregamos
-        const conPrefijo = limpio.startsWith('54') ? limpio : `54${limpio}`;
-        return `https://wa.me/${conPrefijo}?text=Hola!%20Vi%20tu%20sucursal%20${sucursalActiva.nombre}%20en%20el%20Directorio%20Formosa`;
-    };
 
     return (
         <>
@@ -55,6 +59,18 @@ export default function Show({ auth, empresa, relacionadas = [], todas_las_empre
                                     value={busqueda}
                                     onChange={(e) => { setBusqueda(e.target.value); setMostrarBusqueda(true); }}
                                 />
+                                {/* Resultados de búsqueda dropdown */}
+                                <AnimatePresence>
+                                    {mostrarBusqueda && resultados.length > 0 && (
+                                        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute w-full bg-white mt-2 rounded-2xl shadow-2xl z-50 overflow-hidden border border-gray-100">
+                                            {resultados.map(res => (
+                                                <Link key={res.id} href={route('empresas.show', res.id)} className="block p-4 hover:bg-blue-50 transition-colors border-b border-gray-50 last:border-none">
+                                                    <span className="font-bold text-gray-800">{res.nombre}</span>
+                                                </Link>
+                                            ))}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         </div>
                     </div>
@@ -77,7 +93,7 @@ export default function Show({ auth, empresa, relacionadas = [], todas_las_empre
                                     <p className="text-2xl text-gray-600 font-medium italic leading-relaxed">"{empresa.descripcion}"</p>
                                     
                                     <div className="flex items-center gap-4 pt-4">
-                                        <div className="flex-1 bg-white/50 p-6 rounded-3xl border border-white flex items-center gap-4 text-left">
+                                        <div className="flex-1 bg-white/50 p-6 rounded-3xl border border-white flex items-center gap-4 text-left shadow-sm">
                                             <span className="text-3xl text-blue-600">📍</span>
                                             <div>
                                                 <p className="text-[10px] text-blue-600 font-black uppercase tracking-widest">Ubicación Seleccionada</p>
@@ -168,15 +184,34 @@ export default function Show({ auth, empresa, relacionadas = [], todas_las_empre
                                     </div>
                                 )}
 
-                                <div className="flex flex-col gap-3 mt-2">
+                                {/* EMAIL Y REDES SOCIALES */}
+                                <div className="mt-4 space-y-3">
                                     {empresa.email && (
-                                        <a href={`mailto:${empresa.email}`} className="flex items-center gap-3 p-4 bg-white border border-gray-200 text-gray-700 rounded-2xl font-bold shadow-sm hover:bg-blue-50 hover:text-blue-600 transition-all text-sm truncate">
+                                        <a href={`mailto:${empresa.email}`} className="flex items-center gap-3 p-4 bg-white border border-gray-100 text-gray-700 rounded-2xl font-bold shadow-sm hover:bg-blue-50 hover:text-blue-600 transition-all text-sm truncate">
                                             <span className="text-xl">📧</span> {empresa.email}
                                         </a>
                                     )}
-                                    {empresa.facebook && <a href={empresa.facebook} target="_blank" className="flex items-center gap-3 p-4 bg-[#1877F2] text-white rounded-2xl font-bold shadow-md hover:opacity-90 transition-all text-sm truncate">fb Facebook</a>}
-                                    {empresa.instagram && <a href={empresa.instagram} target="_blank" className="flex items-center gap-3 p-4 bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 text-white rounded-2xl font-bold shadow-md hover:opacity-90 transition-all text-sm truncate">ig Instagram</a>}
-                                    {empresa.web && <a href={empresa.web} target="_blank" className="flex items-center gap-3 p-4 bg-gray-800 text-white rounded-2xl font-bold shadow-md hover:bg-black text-xs truncate">🌐 Sitio Web</a>}
+
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {empresa.web && (
+                                            <a href={formatUrl(empresa.web)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-gray-800 text-white rounded-xl font-bold text-xs truncate">🌐 Sitio Web</a>
+                                        )}
+                                        {empresa.facebook && (
+                                            <a href={formatUrl(empresa.facebook)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-[#1877F2] text-white rounded-xl font-bold text-xs truncate">fb Facebook</a>
+                                        )}
+                                        {empresa.instagram && (
+                                            <a href={formatUrl(empresa.instagram)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 text-white rounded-xl font-bold text-xs truncate">ig Instagram</a>
+                                        )}
+                                        {empresa.X && (
+                                            <a href={formatUrl(empresa.X)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-black text-white rounded-xl font-bold text-xs truncate">𝕏 Twitter</a>
+                                        )}
+                                        {empresa.youtube && (
+                                            <a href={formatUrl(empresa.youtube)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-[#FF0000] text-white rounded-xl font-bold text-xs truncate">yt YouTube</a>
+                                        )}
+                                        {empresa.ticktock && (
+                                            <a href={formatUrl(empresa.ticktock)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-black text-white border-x-2 border-cyan-400 rounded-xl font-bold text-xs truncate">tk TikTok</a>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </div>
