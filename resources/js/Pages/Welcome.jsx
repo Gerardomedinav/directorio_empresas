@@ -8,6 +8,7 @@ import Footer from '@/Components/Footer';
 import Navbar from '@/Components/Navbar'; 
 import EmpresaCard from '../components/EmpresaCard'; 
 import CategoriaGrid from '@/Components/CategoriaGrid';
+import ApplicationLogo from '@/Components/ApplicationLogo';
 
 export default function Welcome({ auth }) {
     const [listaCategorias, setListaCategorias] = useState([]);
@@ -26,49 +27,100 @@ export default function Welcome({ auth }) {
         { id: 5, src: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=800", href: "#" },
     ];
 
-    const fadeInUp = {
-        hidden: { opacity: 0, y: 60, filter: "blur(5px)" },
-        visible: { opacity: 1, y: 0, filter: "blur(0px)" }
-    };
-
     return (
         <>
-            <Head title="Directorio Formosa" />
+            <Head title="Directorio de Empresas Formoseñas" />
             
             <GradientBackground backdropBlurAmount="xl" className="bg-white/10">
                 <div className="relative z-10 text-gray-900 font-sans selection:bg-blue-500 selection:text-white">
                     
                     <Navbar auth={auth} categorias={listaCategorias} />
 
-                    <header className="py-20 overflow-hidden">
-                        <div className="max-w-7xl mx-auto px-6 lg:px-8 text-center lg:text-left lg:grid lg:grid-cols-2 lg:items-center">
-                            <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1 }}>
-                                <h1 className="text-6xl font-black tracking-tighter text-gray-900 sm:text-7xl leading-none">
-                                    Impulsa tu <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">negocio</span>
-                                </h1>
-                                <p className="mt-8 text-xl text-gray-600 leading-relaxed max-w-lg mx-auto lg:mx-0">Conectamos el talento de la primera cohorte con las empresas locales de Formosa.</p>
-                                <div className="mt-10">
-                                    <Link href={route('register')} className="bg-white/80 backdrop-blur-sm text-blue-600 border border-blue-100 px-8 py-4 rounded-2xl font-black text-lg shadow-xl hover:scale-110 transition-all inline-block">Sumar mi Empresa</Link>
-                                </div>
-                            </motion.div>
-                            <div className="mt-16 lg:mt-0">
-                                <ThreeDImageCarousel slides={slides} autoplay={true} delay={4} itemCount={3} />
+                    <header className="pt-16 pb-20 overflow-hidden">
+                        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+                            
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                                
+                                {/* COLUMNA IZQUIERDA: TODO CENTRADO EN SU EJE */}
+                                <motion.div 
+                                    initial={{ opacity: 0, x: -50 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.8 }}
+                                    className="flex flex-col items-center text-center lg:items-center"
+                                >
+                                    {/* LOGO CENTRADO SOBRE LA FRASE */}
+                                    <motion.div 
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ delay: 0.2, type: "spring" }}
+                                        className="mb-6"
+                                    >
+                                        <Link href="/">
+                                            <ApplicationLogo className="!h-36 drop-shadow-2xl hover:scale-105 transition-transform" />
+                                        </Link>
+                                    </motion.div>
+
+                                    {/* BADGE ORGULLO LOCAL */}
+                                    <span className="inline-block px-4 py-1.5 mb-6 text-sm font-black tracking-widest text-blue-700 uppercase bg-blue-100 rounded-full">
+                                        Orgullo Local
+                                    </span>
+                                    
+                                    {/* FRASE PRINCIPAL */}
+                                    <h1 className="text-6xl md:text-7xl font-black tracking-tighter text-gray-900 leading-[0.95] mb-6">
+                                        <span className="text-blue-600 block mb-2">Formosa</span>
+                                        <span className="text-4xl md:text-6xl text-gray-800">en un solo lugar.</span>
+                                    </h1>
+                                    
+                                    {/* PÁRRAFO DESCRIPTIVO */}
+                                    <p className="text-xl md:text-2xl text-gray-600 font-medium leading-relaxed max-w-xl mb-10">
+                                        Impulsamos el motor económico de nuestra provincia conectando tus servicios con toda la comunidad formoseña.
+                                    </p>
+
+                                    {/* LOS DOS BOTONES JUNTOS Y CENTRADOS */}
+                                    <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center">
+                                        <Link 
+                                            href={route('register')} 
+                                            className="bg-blue-600 text-white px-8 py-4 rounded-2xl font-black text-lg shadow-2xl shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all text-center"
+                                        >
+                                            Registrar mi Empresa
+                                        </Link>
+                                        <a 
+                                            href="#empresas" 
+                                            className="bg-white/80 backdrop-blur-md text-gray-700 border border-gray-200 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-white transition-all shadow-lg text-center"
+                                        >
+                                            Explorar Directorio
+                                        </a>
+                                    </div>
+                                </motion.div>
+
+                                {/* COLUMNA DERECHA: CARRUSEL (SIN MOVERSE) */}
+                                <motion.div 
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.8, delay: 0.3 }}
+                                    className="relative flex justify-center lg:justify-end"
+                                >
+                                    <div className="absolute -inset-10 bg-blue-500/5 rounded-[3rem] blur-3xl" />
+                                    <ThreeDImageCarousel slides={slides} autoplay={true} delay={4} itemCount={3} />
+                                </motion.div>
                             </div>
                         </div>
                     </header>
 
-                    <section className="py-24 bg-white/5 border-y border-white/10">
+                    {/* SECCIÓN EMPRESAS DESTACADAS */}
+                    <section id="empresas" className="py-24 bg-white/40 border-y border-white/20">
                         <div className="max-w-7xl mx-auto px-6">
-                            <div className="text-center mb-12">
-                                <h2 className="text-4xl font-black text-gray-900 tracking-tight">Empresas Destacadas</h2>
-                                <p className="text-gray-600 mt-2 font-medium">Descubre lo mejor de nuestra provincia</p>
+                            <div className="text-center mb-16">
+                                <h2 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight">Potencia Formoseña</h2>
+                                <div className="h-2 w-32 bg-blue-600 mx-auto mt-4 rounded-full shadow-lg shadow-blue-200"></div>
                             </div>
 
                             {listaEmpresas.length > 0 ? (
                                 <EmpresaCard empresas={listaEmpresas} />
                             ) : (
-                                <div className="h-[400px] flex items-center justify-center text-gray-400">Cargando empresas...</div>
+                                <div className="h-[400px] flex items-center justify-center text-gray-400 font-bold italic">
+                                    Cargando el ADN emprendedor de Formosa...
+                                </div>
                             )}
                         </div>
                     </section>

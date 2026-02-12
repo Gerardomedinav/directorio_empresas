@@ -48,39 +48,37 @@ export default function DeleteUserForm({ className = '' }) {
     return (
         <section className={`space-y-6 ${className}`}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Delete Account
+                <h2 className="text-lg font-bold text-gray-900 uppercase tracking-tight">
+                    Eliminar Cuenta
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Before deleting your account,
-                    please download any data or information that you wish to
-                    retain.
+                <p className="mt-1 text-sm text-gray-600 leading-relaxed">
+                    Una vez que tu cuenta sea eliminada, todos sus recursos y datos
+                    se borrarán de forma permanente. Antes de proceder,
+                    por favor descarga cualquier información que desees conservar.
                 </p>
             </header>
 
-            <DangerButton onClick={confirmUserDeletion}>
-                Delete Account
+            <DangerButton onClick={confirmUserDeletion} className="px-6 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest">
+                Eliminar Cuenta
             </DangerButton>
 
             <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete your account?
+                <form onSubmit={deleteUser} className="p-8">
+                    <h2 className="text-xl font-black text-gray-900 uppercase tracking-tighter">
+                        ¿Estás seguro de que quieres eliminar tu cuenta?
                     </h2>
 
-                    <p className="mt-1 text-sm text-gray-600">
-                        Once your account is deleted, all of its resources and
-                        data will be permanently deleted. Please enter your
-                        password to confirm you would like to permanently delete
-                        your account.
+                    <p className="mt-3 text-sm text-gray-600 leading-relaxed">
+                        Esta acción es irreversible. Todos tus datos se perderán para siempre.
+                        Por favor, ingresa tu contraseña para confirmar que deseas eliminar
+                        tu cuenta definitivamente.
                     </p>
 
                     <div className="mt-6">
                         <InputLabel
                             htmlFor="password"
-                            value="Password"
+                            value="Contraseña"
                             className="sr-only"
                         />
 
@@ -93,9 +91,9 @@ export default function DeleteUserForm({ className = '' }) {
                             onChange={(e) =>
                                 setData('password', e.target.value)
                             }
-                            className="mt-1 block w-3/4"
+                            className="mt-1 block w-full md:w-3/4 rounded-xl border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"
                             isFocused
-                            placeholder="Password"
+                            placeholder="Ingresa tu contraseña para confirmar"
                         />
 
                         <InputError
@@ -104,13 +102,13 @@ export default function DeleteUserForm({ className = '' }) {
                         />
                     </div>
 
-                    <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>
-                            Cancel
+                    <div className="mt-8 flex justify-end gap-3">
+                        <SecondaryButton onClick={closeModal} className="px-6 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest border-gray-300">
+                            Cancelar
                         </SecondaryButton>
 
-                        <DangerButton className="ms-3" disabled={processing}>
-                            Delete Account
+                        <DangerButton className="px-6 py-3 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-lg shadow-red-100" disabled={processing}>
+                            Eliminar Permanentemente
                         </DangerButton>
                     </div>
                 </form>
